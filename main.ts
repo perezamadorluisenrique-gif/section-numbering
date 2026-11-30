@@ -1,7 +1,7 @@
 import { App, Editor, FuzzySuggestModal, ItemView, MarkdownRenderChild, MarkdownView, Modal, Notice, Plugin, PluginSettingTab, Setting, TFile, TFolder, editorInfoField } from 'obsidian';
 import type { MarkdownPostProcessorContext, SettingDefinitionItem, View } from 'obsidian';
 
-import { NUMBER_CLASS, shownNumbersExtension } from './editor.ts';
+import { NUMBER_CLASS, embedHostsExtension, shownNumbersExtension } from './editor.ts';
 import { AUTO_USER_EVENT, autoNumberingListener, isComposing } from './auto-editor.ts';
 import type { EditorView } from '@codemirror/view';
 
@@ -90,6 +90,7 @@ export default class SectionNumberingPlugin extends Plugin {
       ),
     );
     this.registerMarkdownPostProcessor((el, ctx) => this.numberReadingView(el, ctx));
+    this.registerEditorExtension(embedHostsExtension((view) => this.numberEditorEmbeds(view), () => this.version));
     this.registerEditorExtension(
       autoNumberingListener((view, kind) => {
         const path = view.state.field(editorInfoField, false)?.file?.path;
@@ -525,10 +526,8 @@ export default class SectionNumberingPlugin extends Plugin {
     const through = this.throughEmbeds(info.text, ctx.sourcePath);
     if (!through) return;
     const refs = shapeOf(info.text).embeds.filter((e) => e.line >= info.lineStart && e.line <= info.lineEnd);
-    if (refs.length !== hosts.length) return;
     hosts.forEach((host, index) => {
-      const numbers = through.embeds.find((e) => e.line === refs[index].line)?.numbers;
-      if (!numbers || numbers.length === 0) return;
+      const numbers = refs.length === hosts.length ? (through.embeds.find((e) => e.line === refs[index].line)?.numbers ?? []) : [];
       const child = new MarkdownRenderChild(host);
       const apply = () => this.drawEmbedNumbers(host, numbers);
       const observer = new MutationObserver(apply);
@@ -539,17 +538,41 @@ export default class SectionNumberingPlugin extends Plugin {
     });
   }
 
+  /**
+   * Puts the numbers on the headings inside one embed. An embed draws its
+   * own headings with the numbers they would have standing alone, so those
+   * are corrected here, and any heading that has no matching number loses
+   * the stand-alone one rather than showing a wrong one.
+   */
   private drawEmbedNumbers(host: HTMLElement, numbers: ShownNumber[]): void {
     let next = 0;
     host.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6').forEach((heading) => {
       const level = Number(heading.tagName.slice(1));
       const wanted = numbers[next];
-      if (!wanted || wanted.heading.level !== level) return;
-      next++;
-      if (!heading.querySelector(`.${NUMBER_CLASS}`)) {
-        heading.prepend(createSpan({ cls: NUMBER_CLASS, text: wanted.number, attr: { 'aria-hidden': 'true' } }));
+      const span = heading.querySelector<HTMLElement>(`.${NUMBER_CLASS}`);
+      if (!wanted || wanted.heading.level !== level) {
+        span?.remove();
+        return;
       }
+      next++;
+      if (!span) heading.prepend(createSpan({ cls: NUMBER_CLASS, text: wanted.number, attr: { 'aria-hidden': 'true' } }));
+      else if (span.textContent !== wanted.number) span.textContent = wanted.number;
     });
+  }
+
+  /** Editor (Live Preview): numbers the headings inside each embed widget, found by the line the widget stands on. */
+  private numberEditorEmbeds(view: EditorView): void {
+    const path = view.state.field(editorInfoField, false)?.file?.path ?? '';
+    if (!this.settings.followEmbeds || !this.showsNumbers(path)) return;
+    const hosts = Array.from(view.contentDOM.querySelectorAll<HTMLElement>('.internal-embed')).filter(
+      (host) => !host.parentElement?.closest('.internal-embed'),
+    );
+    if (hosts.length === 0) return;
+    const through = this.throughEmbeds(view.state.doc.toString(), path);
+    for (const host of hosts) {
+      const line = view.state.doc.lineAt(view.posAtDOM(host)).number - 1;
+      this.drawEmbedNumbers(host, through?.embeds.find((e) => e.line === line)?.numbers ?? []);
+    }
   }
 
   /** Draws every open note again after the settings changed. */
