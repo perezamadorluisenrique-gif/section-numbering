@@ -24,6 +24,8 @@ const ko: Messages = {
   'notice.propertiesFailed': '이 노트의 속성을 쓸 수 없습니다. 올바른 YAML인지 확인하세요.',
   'notice.noteOff': '이 노트의 속성에 "number headings: off"가 있어 제목을 건드리지 않았습니다.',
   'notice.claimed': '{owner} numbers this note, so its headings were left alone.',
+  'notice.embedRepeated': '"{note}" is embedded more than once in this note, so its headings are not numbered.',
+  'notice.embedCycle': 'An embed in this note leads back to a note already being read, so it was left out of the numbering.',
   'notice.unknownProfile': 'This note has "numbering profile: {profile}" in its properties and no active plugin handles it, so its headings were left alone.',
   'notice.nothingToChangeContentsUpdated': '변경할 제목이 없습니다. 목차를 업데이트했습니다.',
   'notice.nothingToChange': '변경할 제목이 없습니다.',
@@ -48,6 +50,9 @@ const ko: Messages = {
   'setting.showNumbers.name': '노트를 변경하지 않고 번호 표시',
   'setting.showNumbers.desc':
     '노트에 쓰지 않고 편집기와 읽기 화면에서 제목 앞에 번호를 그려 보여 줍니다. 다시 쓸 것 없이 링크는 그대로 동작합니다. 제목에 번호가 이미 쓰여 있거나 속성에 "number headings: off"가 있는 노트는 그대로 둡니다.',
+  'setting.followEmbeds.name': '포함된 노트까지 이어서 번호 매기기',
+  'setting.followEmbeds.desc':
+    '![[노트]] 또는 ![[노트#섹션]]으로 포함된 노트까지 표시 번호를 이어 갑니다. 읽기 보기와 실시간 목차에 적용됩니다. 표시용일 뿐 노트는 바뀌지 않습니다. 여러 번 포함된 노트는 번호를 매기지 않습니다. 노트를 바꾸지 않고 번호를 표시하는 설정이 필요합니다.',
   'setting.showInOutline.name': '개요에 번호 표시',
   'setting.showInOutline.desc':
     '노트를 변경하지 않고 번호를 표시할 때, 개요 사이드바의 제목 앞에도 번호를 표시합니다. 번호가 본문에 쓰여 있는 노트에는 영향이 없으며, 개요는 이미 그 번호를 보여 줍니다.',

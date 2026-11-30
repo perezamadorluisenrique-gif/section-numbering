@@ -527,7 +527,11 @@ export interface ShownNumber {
  * written number gets none drawn, so a number never shows twice.
  */
 export function shownNumbers(text: string, settings: NumberingSettings): ShownNumber[] {
-  const headings = parseHeadings(text);
+  return shownNumbersFor(parseHeadings(text), settings);
+}
+
+/** `shownNumbers` for a heading list already in hand, such as one that runs through embedded notes. */
+export function shownNumbersFor(headings: Heading[], settings: NumberingSettings): ShownNumber[] {
   const first = firstLevelOf(headings, settings);
   const prefixes = existingPrefixes(headings, settings, first);
   const written = headings.some(

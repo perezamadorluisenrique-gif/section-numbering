@@ -49,6 +49,27 @@ clipboard with the numbers written in, for pasting elsewhere; the note itself
 is not changed. To keep the numbers in the file, use *Number headings in this
 note* instead.
 
+## Number through embedded notes
+
+A long text kept as `# Book`, `## Part one` and a few `![[chapter]]` embeds
+numbers as one: turn on **Number through embedded notes** (off by default,
+needs the shown numbers on) and the numbers carry on past each embed. The
+headings of the note that embeds go on counting after what an embed brought,
+and the embedded headings get their numbers in place, in reading view and in
+the live table of contents.
+
+- Works for `![[note]]` and `![[note#Section]]` (that section and what is
+  under it), and for embeds inside embeds. A loop is cut.
+- A note embedded more than once is not numbered, and a notice says which:
+  there is no right place for its numbers.
+- Display only. No note is written to, so there is nothing to renumber when
+  you move a chapter. Numbers written into the text are left as they are, and
+  with any written number in the text nothing is drawn, as in a single note.
+- The embedding note's settings number the whole text. An embedded note set to
+  `off`, or numbered by another plugin, is skipped.
+- The headings inside an embed are numbered in Live Preview and in reading
+  view.
+
 ## Keep numbers up to date as you write
 
 Turn on **Keep numbers up to date as you write** (off by default) and a note

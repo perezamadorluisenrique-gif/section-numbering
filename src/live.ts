@@ -54,6 +54,8 @@ export interface LiveEntry {
   heading: string;
   /** What the entry reads: the shown number, if any, then the heading's text. */
   label: string;
+  /** The note the heading is in, when it is not the one holding the block (it came through an embed). */
+  path?: string;
 }
 
 /**

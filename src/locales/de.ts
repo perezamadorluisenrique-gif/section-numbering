@@ -24,6 +24,8 @@ const de: Messages = {
   'notice.propertiesFailed': 'Die Eigenschaften dieser Notiz konnten nicht geschrieben werden. Prüfe, ob sie gültiges YAML sind.',
   'notice.noteOff': 'Diese Notiz hat „number headings: off“ in ihren Eigenschaften, daher wurden ihre Überschriften nicht angetastet.',
   'notice.claimed': '{owner} numbers this note, so its headings were left alone.',
+  'notice.embedRepeated': '"{note}" is embedded more than once in this note, so its headings are not numbered.',
+  'notice.embedCycle': 'An embed in this note leads back to a note already being read, so it was left out of the numbering.',
   'notice.unknownProfile': 'This note has "numbering profile: {profile}" in its properties and no active plugin handles it, so its headings were left alone.',
   'notice.nothingToChangeContentsUpdated': 'Keine Überschrift musste geändert werden. Inhaltsverzeichnis aktualisiert.',
   'notice.nothingToChange': 'Keine Überschrift musste geändert werden.',
@@ -48,6 +50,9 @@ const de: Messages = {
   'setting.showNumbers.name': 'Nummern anzeigen, ohne Notizen zu ändern',
   'setting.showNumbers.desc':
     'Zeichnet die Nummern vor die Überschriften, im Editor und in der Leseansicht, ohne sie in die Notiz zu schreiben. Links funktionieren weiter, ohne dass etwas umgeschrieben werden muss. Eine Notiz, deren Überschriften schon geschriebene Nummern haben oder deren Eigenschaften „number headings: off“ sagen, bleibt unverändert.',
+  'setting.followEmbeds.name': 'Durch eingebettete Notizen nummerieren',
+  'setting.followEmbeds.desc':
+    'Setzt die angezeigten Nummern durch Notizen fort, die mit ![[Notiz]] oder ![[Notiz#Abschnitt]] eingebettet sind, in der Leseansicht und im Live-Inhaltsverzeichnis. Nur Anzeige: keine Notiz wird geändert. Eine mehrfach eingebettete Notiz wird nicht nummeriert. Setzt voraus, dass Nummern ohne Änderung der Notizen angezeigt werden.',
   'setting.showInOutline.name': 'Nummern in der Gliederung anzeigen',
   'setting.showInOutline.desc':
     'Wenn Nummern angezeigt werden, ohne Notizen zu ändern, zeigt dies sie auch vor den Überschriften in der Seitenleiste „Gliederung“. Ohne Wirkung bei Notizen, deren Nummern im Text stehen; die zeigt die Gliederung ohnehin an.',
