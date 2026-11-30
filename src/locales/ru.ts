@@ -24,6 +24,8 @@ const ru: Messages = {
   'notice.propertiesFailed': 'Не удалось записать свойства этой заметки. Проверьте, что это корректный YAML.',
   'notice.noteOff': 'В свойствах этой заметки есть "number headings: off", поэтому её заголовки не тронуты.',
   'notice.claimed': '{owner} numbers this note, so its headings were left alone.',
+  'notice.embedRepeated': '"{note}" is embedded more than once in this note, so its headings are not numbered.',
+  'notice.embedCycle': 'An embed in this note leads back to a note already being read, so it was left out of the numbering.',
   'notice.unknownProfile': 'This note has "numbering profile: {profile}" in its properties and no active plugin handles it, so its headings were left alone.',
   'notice.nothingToChangeContentsUpdated': 'Ни один заголовок менять не потребовалось. Оглавление обновлено.',
   'notice.nothingToChange': 'Ни один заголовок менять не потребовалось.',
@@ -48,6 +50,9 @@ const ru: Messages = {
   'setting.showNumbers.name': 'Показывать номера, не изменяя заметки',
   'setting.showNumbers.desc':
     'Рисует номера перед заголовками в редакторе и в режиме просмотра, не записывая их в заметку. Ссылки продолжают работать, переписывать ничего не нужно. Заметка, у заголовков которой номера уже написаны, или в свойствах которой указано "number headings: off", остаётся как есть.',
+  'setting.followEmbeds.name': 'Нумерация через встроенные заметки',
+  'setting.followEmbeds.desc':
+    'Продолжает показываемые номера через заметки, встроенные как ![[заметка]] или ![[заметка#Раздел]], в режиме чтения и в живом оглавлении. Только отображение: заметки не меняются. Заметка, встроенная больше одного раза, не нумеруется. Требуется показ номеров без изменения заметок.',
   'setting.showInOutline.name': 'Показывать номера в структуре',
   'setting.showInOutline.desc':
     'Если номера показываются без изменения заметок, показывает их и перед заголовками на боковой панели «Структура». Не действует на заметки, номера которых записаны в тексте: их структура и так показывает.',

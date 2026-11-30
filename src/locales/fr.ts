@@ -24,6 +24,8 @@ const fr: Messages = {
   'notice.propertiesFailed': 'Impossible d’écrire les propriétés de cette note. Vérifiez qu’elles sont en YAML valide.',
   'notice.noteOff': 'Cette note a « number headings: off » dans ses propriétés ; ses titres n’ont donc pas été touchés.',
   'notice.claimed': '{owner} numbers this note, so its headings were left alone.',
+  'notice.embedRepeated': '"{note}" is embedded more than once in this note, so its headings are not numbered.',
+  'notice.embedCycle': 'An embed in this note leads back to a note already being read, so it was left out of the numbering.',
   'notice.unknownProfile': 'This note has "numbering profile: {profile}" in its properties and no active plugin handles it, so its headings were left alone.',
   'notice.nothingToChangeContentsUpdated': 'Aucun titre à modifier. Table des matières mise à jour.',
   'notice.nothingToChange': 'Aucun titre à modifier.',
@@ -48,6 +50,9 @@ const fr: Messages = {
   'setting.showNumbers.name': 'Afficher les numéros sans modifier les notes',
   'setting.showNumbers.desc':
     'Dessine les numéros devant les titres, dans l’éditeur et en mode lecture, sans les écrire dans la note. Les liens continuent de fonctionner sans rien à réécrire. Une note dont les titres ont déjà des numéros écrits, ou dont les propriétés indiquent « number headings: off », est laissée telle quelle.',
+  'setting.followEmbeds.name': 'Numéroter à travers les notes intégrées',
+  'setting.followEmbeds.desc':
+    'Poursuit les numéros affichés à travers les notes intégrées avec ![[note]] ou ![[note#Section]], en mode lecture et dans la table des matières dynamique. Affichage seulement : aucune note n\'est modifiée. Une note intégrée plusieurs fois n\'est pas numérotée. Nécessite l\'affichage des numéros sans modifier les notes.',
   'setting.showInOutline.name': 'Afficher les numéros dans le Plan',
   'setting.showInOutline.desc':
     'Lorsque les numéros sont affichés sans modifier les notes, les affiche aussi devant les titres dans la barre latérale Plan. Sans effet sur les notes dont les numéros sont écrits dans le texte, que le Plan affiche déjà.',

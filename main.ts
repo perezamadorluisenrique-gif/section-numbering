@@ -11,6 +11,8 @@ import { AutoScheduler, autoSource, composeRenames, hasWrittenNumbers, lineCh, l
 import type { PassResult } from './src/auto.ts';
 import { DEFAULT_ANCHOR, hasContents, newContents, updateContents } from './src/contents.ts';
 import { FRONT_MATTER_KEY, contentsAnchor, frontMatterValue, isFrontMatterKey, settingsToValue, valueContentsAnchor } from './src/frontmatter.ts';
+import { liveEntriesThrough, numbersThroughEmbeds, shapeOf } from './src/embeds.ts';
+import type { Resolve, ThroughEmbeds } from './src/embeds.ts';
 import { decideNote } from './src/guard.ts';
 import { retargetLinks } from './src/links.ts';
 import { LIVE_CONTENTS_LANGUAGE, headingLink, liveContentsEntries, newLiveBlock, parseLiveOptions } from './src/live.ts';
@@ -32,6 +34,8 @@ interface SectionNumberingSettings extends NumberingSettings {
   readFrontMatter: boolean;
   /** Draw the numbers in front of headings that have none, without changing the note. */
   showNumbers: boolean;
+  /** Carry the shown numbers through notes embedded with `![[note]]`. Display only. */
+  followEmbeds: boolean;
   /** Also draw the shown numbers in the core Outline pane. */
   showInOutline: boolean;
   /** Numbering of its own for every note under a folder. */
@@ -47,6 +51,7 @@ const DEFAULT_SETTINGS: SectionNumberingSettings = {
   updateLinks: true,
   readFrontMatter: true,
   showNumbers: false,
+  followEmbeds: false,
   showInOutline: true,
   folderRules: [],
   autoNumber: false,
@@ -89,6 +94,14 @@ export default class SectionNumberingPlugin extends Plugin {
       autoNumberingListener((view, kind) => {
         const path = view.state.field(editorInfoField, false)?.file?.path;
         if (path) this.auto.edited(view, path, kind);
+      }),
+    );
+    // An embedded note that changes moves the numbers of the notes that embed it.
+    this.registerEvent(
+      this.app.vault.on('modify', (file) => {
+        if (this.settings.followEmbeds && file instanceof TFile && this.embedTexts.has(file.path)) {
+          this.loadEmbed(file);
+        }
       }),
     );
     // Leaving a note sends its renamed headings to the links in other notes.
@@ -271,6 +284,7 @@ export default class SectionNumberingPlugin extends Plugin {
   }
 
   onunload(): void {
+    if (this.embedRedraw !== null) window.clearTimeout(this.embedRedraw);
     this.extensions.close();
     this.api = null;
   }
@@ -371,9 +385,79 @@ export default class SectionNumberingPlugin extends Plugin {
 
   /** The numbers to draw for a note's text: none unless showing is on and the note allows it. */
   numbersToShow(text: string, path: string): ShownNumber[] {
+    const through = this.throughEmbeds(text, path);
+    if (through) return through.own;
     if (!this.showsNumbers(path)) return [];
     const settings = this.settingsFor(text, path, true);
     return settings ? shownNumbers(text, settings) : [];
+  }
+
+  /**
+   * The note's numbers read through the notes it embeds, or null when that
+   * option is off, numbers are not shown for the note, or the note holds no
+   * embed worth following (then the plain numbers apply).
+   */
+  private throughEmbeds(text: string, path: string): ThroughEmbeds | null {
+    if (!this.settings.followEmbeds || !this.showsNumbers(path)) return null;
+    const settings = this.settingsFor(text, path, true);
+    if (!settings) return null;
+    const shape = shapeOf(text);
+    if (shape.embeds.length === 0) return null;
+    const through = numbersThroughEmbeds(path, shape, settings, this.resolveEmbed);
+    for (const warning of through.warnings) {
+      const key = `${path}|${warning.kind}|${warning.label}`;
+      if (this.warnedEmbeds.has(key)) continue;
+      this.warnedEmbeds.add(key);
+      new Notice(
+        warning.kind === 'repeated' ? t('notice.embedRepeated', { note: warning.label }) : t('notice.embedCycle'),
+      );
+    }
+    return through;
+  }
+
+  /** Embeds already warned about, so a notice shows once and not on every keystroke. */
+  private warnedEmbeds = new Set<string>();
+  /** The text of embedded notes, read ahead of time because drawing numbers cannot wait for the disk. */
+  private embedTexts = new Map<string, string>();
+  private embedLoading = new Set<string>();
+  private embedRedraw: number | null = null;
+
+  /**
+   * What an embed in a note points at: a Markdown note that this plugin may
+   * number. Notes set to `off`, or numbered by another plugin, are skipped.
+   * A note not read yet is skipped for now and drawn once its text arrives.
+   */
+  private resolveEmbed: Resolve = (target, from) => {
+    const file = this.app.metadataCache.getFirstLinkpathDest(target, from);
+    if (!file || file.extension !== 'md') return null;
+    const text = this.embedTexts.get(file.path);
+    if (text === undefined) {
+      this.loadEmbed(file);
+      return null;
+    }
+    if (this.settingsFor(text, file.path, true) === null) return null;
+    return { path: file.path, shape: shapeOf(text) };
+  };
+
+  private loadEmbed(file: TFile): void {
+    if (this.embedLoading.has(file.path)) return;
+    this.embedLoading.add(file.path);
+    void this.app.vault
+      .cachedRead(file)
+      .then((text) => {
+        this.embedTexts.set(file.path, text);
+        this.scheduleEmbedRedraw();
+      })
+      .catch((error: unknown) => console.error('Section Numbering: could not read an embedded note', error))
+      .finally(() => this.embedLoading.delete(file.path));
+  }
+
+  private scheduleEmbedRedraw(): void {
+    if (this.embedRedraw !== null) window.clearTimeout(this.embedRedraw);
+    this.embedRedraw = window.setTimeout(() => {
+      this.embedRedraw = null;
+      this.redraw();
+    }, 250);
   }
 
   /** Whether numbers are drawn for a note: its folder's rule says so, or else the plugin's setting does. */
@@ -385,6 +469,8 @@ export default class SectionNumberingPlugin extends Plugin {
   /** The live table of contents' entries for a note's text. */
   liveEntries(text: string, source: string, path: string) {
     const settings = this.settingsFor(text, path, true) ?? this.settings;
+    const through = this.throughEmbeds(text, path);
+    if (through) return liveEntriesThrough(through, path, settings, parseLiveOptions(source));
     return liveContentsEntries(text, settings, parseLiveOptions(source), this.numbersToShow(text, path).length > 0);
   }
 
@@ -403,6 +489,7 @@ export default class SectionNumberingPlugin extends Plugin {
    * (an embed, a hover preview), nothing is drawn: the line would be a guess.
    */
   private numberReadingView(el: HTMLElement, ctx: MarkdownPostProcessorContext): void {
+    this.numberEmbeds(el, ctx);
     const headings = el.querySelectorAll('h1, h2, h3, h4, h5, h6');
     if (headings.length === 0) return;
     if (!this.showsNumbers(ctx.sourcePath)) return;
@@ -418,6 +505,51 @@ export default class SectionNumberingPlugin extends Plugin {
     const heading = headings[0];
     if (heading.querySelector(`.${NUMBER_CLASS}`)) return;
     heading.prepend(createSpan({ cls: NUMBER_CLASS, text: number, attr: { 'aria-hidden': 'true' } }));
+  }
+
+  /**
+   * Reading view, with "Number through embedded notes" on: puts the numbers
+   * in front of the headings an embed shows. The embed is drawn after this
+   * runs, so it is watched until its headings arrive. Headings are matched
+   * to numbers in reading order and by level; one that does not match is
+   * left without a number rather than given a wrong one.
+   */
+  private numberEmbeds(el: HTMLElement, ctx: MarkdownPostProcessorContext): void {
+    if (!this.settings.followEmbeds || !this.showsNumbers(ctx.sourcePath)) return;
+    const info = ctx.getSectionInfo(el);
+    if (!info) return;
+    const hosts = Array.from(el.querySelectorAll<HTMLElement>('.internal-embed')).filter(
+      (host) => !host.parentElement?.closest('.internal-embed'),
+    );
+    if (hosts.length === 0) return;
+    const through = this.throughEmbeds(info.text, ctx.sourcePath);
+    if (!through) return;
+    const refs = shapeOf(info.text).embeds.filter((e) => e.line >= info.lineStart && e.line <= info.lineEnd);
+    if (refs.length !== hosts.length) return;
+    hosts.forEach((host, index) => {
+      const numbers = through.embeds.find((e) => e.line === refs[index].line)?.numbers;
+      if (!numbers || numbers.length === 0) return;
+      const child = new MarkdownRenderChild(host);
+      const apply = () => this.drawEmbedNumbers(host, numbers);
+      const observer = new MutationObserver(apply);
+      observer.observe(host, { childList: true, subtree: true });
+      child.register(() => observer.disconnect());
+      ctx.addChild(child);
+      apply();
+    });
+  }
+
+  private drawEmbedNumbers(host: HTMLElement, numbers: ShownNumber[]): void {
+    let next = 0;
+    host.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6').forEach((heading) => {
+      const level = Number(heading.tagName.slice(1));
+      const wanted = numbers[next];
+      if (!wanted || wanted.heading.level !== level) return;
+      next++;
+      if (!heading.querySelector(`.${NUMBER_CLASS}`)) {
+        heading.prepend(createSpan({ cls: NUMBER_CLASS, text: wanted.number, attr: { 'aria-hidden': 'true' } }));
+      }
+    });
   }
 
   /** Draws every open note again after the settings changed. */
@@ -823,7 +955,7 @@ class LiveContents extends MarkdownRenderChild {
       }
       while (stack.length - 1 > entry.depth) stack.pop();
       lastItem = stack[stack.length - 1].createEl('li');
-      const href = headingLink(entry.heading);
+      const href = (entry.path ? entry.path.replace(/\.md$/, '') : '') + headingLink(entry.heading);
       lastItem.createEl('a', { cls: 'internal-link', text: entry.label, href, attr: { 'data-href': href } });
     }
   }
@@ -1258,6 +1390,7 @@ function settingRows(): SettingRow[] {
   const n = { n: '{n}' };
   return [
     { key: 'showNumbers', name: t('setting.showNumbers.name'), desc: t('setting.showNumbers.desc') },
+    { key: 'followEmbeds', name: t('setting.followEmbeds.name'), desc: t('setting.followEmbeds.desc') },
     { key: 'showInOutline', name: t('setting.showInOutline.name'), desc: t('setting.showInOutline.desc') },
     { key: 'autoNumber', name: t('setting.autoNumber.name'), desc: t('setting.autoNumber.desc') },
     {

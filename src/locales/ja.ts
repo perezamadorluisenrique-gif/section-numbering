@@ -24,6 +24,8 @@ const ja: Messages = {
   'notice.propertiesFailed': 'このノートのプロパティを書き込めませんでした。有効な YAML か確認してください。',
   'notice.noteOff': 'このノートのプロパティに "number headings: off" があるため、見出しは変更しませんでした。',
   'notice.claimed': '{owner} numbers this note, so its headings were left alone.',
+  'notice.embedRepeated': '"{note}" is embedded more than once in this note, so its headings are not numbered.',
+  'notice.embedCycle': 'An embed in this note leads back to a note already being read, so it was left out of the numbering.',
   'notice.unknownProfile': 'This note has "numbering profile: {profile}" in its properties and no active plugin handles it, so its headings were left alone.',
   'notice.nothingToChangeContentsUpdated': '変更が必要な見出しはありませんでした。目次を更新しました。',
   'notice.nothingToChange': '変更が必要な見出しはありませんでした。',
@@ -48,6 +50,9 @@ const ja: Messages = {
   'setting.showNumbers.name': 'ノートを変更せずに番号を表示',
   'setting.showNumbers.desc':
     'ノートに書き込まずに、エディタとリーディングビューで見出しの前に番号を表示します。リンクは書き換えなしでそのまま機能します。見出しにすでに番号が書かれているノートや、プロパティに "number headings: off" があるノートは、そのままにします。',
+  'setting.followEmbeds.name': '埋め込みノートをまたいで番号を付ける',
+  'setting.followEmbeds.desc':
+    '![[ノート]] や ![[ノート#セクション]] で埋め込んだノートをまたいで、表示上の番号を続けます。閲覧ビューとライブ目次に反映されます。表示のみで、ノートは変更されません。複数回埋め込まれたノートには番号を付けません。ノートを変更せずに番号を表示する設定が必要です。',
   'setting.showInOutline.name': 'アウトラインに番号を表示',
   'setting.showInOutline.desc':
     'ノートを変更せずに番号を表示しているとき、アウトラインのサイドバーの見出しの前にも番号を表示します。番号が本文に書かれているノートでは、アウトラインがもともと番号を表示するため、効果はありません。',

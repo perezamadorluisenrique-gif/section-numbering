@@ -24,6 +24,8 @@ const es: Messages = {
   'notice.propertiesFailed': 'No se pudieron escribir las propiedades de esta nota. Comprueba que sean YAML válido.',
   'notice.noteOff': 'Esta nota tiene "number headings: off" en sus propiedades, así que sus encabezados se dejaron como estaban.',
   'notice.claimed': '{owner} numbers this note, so its headings were left alone.',
+  'notice.embedRepeated': '"{note}" is embedded more than once in this note, so its headings are not numbered.',
+  'notice.embedCycle': 'An embed in this note leads back to a note already being read, so it was left out of the numbering.',
   'notice.unknownProfile': 'This note has "numbering profile: {profile}" in its properties and no active plugin handles it, so its headings were left alone.',
   'notice.nothingToChangeContentsUpdated': 'Ningún encabezado necesitaba cambios. Se actualizó la tabla de contenidos.',
   'notice.nothingToChange': 'Ningún encabezado necesitaba cambios.',
@@ -48,6 +50,9 @@ const es: Messages = {
   'setting.showNumbers.name': 'Mostrar la numeración sin modificar las notas',
   'setting.showNumbers.desc':
     'Dibuja los números delante de los encabezados, en el editor y en la vista de lectura, sin escribirlos en la nota. Los enlaces siguen funcionando sin nada que reescribir. Una nota cuyos encabezados ya tienen números escritos, o cuyas propiedades dicen "number headings: off", se deja como está.',
+  'setting.followEmbeds.name': 'Numerar a través de notas incrustadas',
+  'setting.followEmbeds.desc':
+    'Continúa los números mostrados a través de las notas incrustadas con ![[nota]] o ![[nota#Sección]], en la vista de lectura y en el índice en línea. Solo se ve: no se cambia ninguna nota. Una nota incrustada más de una vez no se numera. Requiere mostrar los números sin modificar las notas.',
   'setting.showInOutline.name': 'Mostrar la numeración en el Esquema',
   'setting.showInOutline.desc':
     'Cuando se muestran los números sin modificar las notas, los muestra también delante de los encabezados en la barra lateral del Esquema. No tiene efecto en las notas cuyos números están escritos en el texto, que el Esquema ya muestra.',
