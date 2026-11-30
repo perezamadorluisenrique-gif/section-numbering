@@ -67,8 +67,8 @@ the live table of contents.
   with any written number in the text nothing is drawn, as in a single note.
 - The embedding note's settings number the whole text. An embedded note set to
   `off`, or numbered by another plugin, is skipped.
-- In Live Preview the embedding note's own headings are numbered; the headings
-  inside an embed show their numbers in reading view.
+- The headings inside an embed are numbered in Live Preview and in reading
+  view.
 
 ## Keep numbers up to date as you write
 
