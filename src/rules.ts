@@ -24,7 +24,8 @@ export function normalizeFolder(path: string): string {
   return path.trim().split('/').filter((part) => part !== '').join('/');
 }
 
-function contains(folder: string, path: string): boolean {
+/** Whether a note's path is inside a folder, at any depth; the root (empty) holds every note. */
+export function contains(folder: string, path: string): boolean {
   return folder === '' || path.startsWith(`${folder}/`);
 }
 

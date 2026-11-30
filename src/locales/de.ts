@@ -98,6 +98,17 @@ const de: Messages = {
   'folderRules.delete': 'Regel löschen',
   'folderRules.up': 'Nach oben',
   'folderRules.down': 'Nach unten',
+  'command.numberFolder': 'Überschriften in einem Ordner nummerieren…',
+  'command.removeFolder': 'Überschriftennummern in einem Ordner entfernen…',
+  'batch.titleNumber': 'Überschriften in {folder} nummerieren',
+  'batch.titleRemove': 'Überschriftennummern in {folder} entfernen',
+  'batch.summary': '{notes} Notizen würden geändert ({headings} Überschriften insgesamt).',
+  'batch.none': 'Keine Notiz in diesem Ordner muss geändert werden.',
+  'batch.skipped': '{count} Notizen bleiben unberührt: Die Nummerierung ist für sie aus, oder ein anderes Plugin nummeriert sie.',
+  'batch.warning': 'Das ändert die Dateien auf der Festplatte, und ein einzelnes Rückgängig macht es nicht rückgängig. Sichere bei Zweifeln vorher.',
+  'batch.apply': 'Anwenden',
+  'batch.cancel': 'Abbrechen',
+  'batch.done': '{headings} Überschriften in {notes} Notizen geändert.',
 };
 
 export default de;

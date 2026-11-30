@@ -12,3 +12,9 @@
   color: var(--text-muted);
   font-style: italic;
 }
+
+.section-numbering-batch-list {
+  max-height: 40vh;
+  overflow-y: auto;
+  padding-left: 1.2em;
+}

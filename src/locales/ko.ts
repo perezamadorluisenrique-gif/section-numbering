@@ -96,6 +96,17 @@ const ko: Messages = {
   'folderRules.delete': '규칙 삭제',
   'folderRules.up': '위로',
   'folderRules.down': '아래로',
+  'command.numberFolder': '폴더의 제목에 번호 매기기…',
+  'command.removeFolder': '폴더의 제목 번호 제거…',
+  'batch.titleNumber': '{folder}의 제목에 번호 매기기',
+  'batch.titleRemove': '{folder}의 제목 번호 제거',
+  'batch.summary': '{notes}개 노트가 변경됩니다(제목 총 {headings}개).',
+  'batch.none': '이 폴더에는 변경할 노트가 없습니다.',
+  'batch.skipped': '{count}개 노트는 그대로 둡니다. 번호 매기기가 꺼져 있거나 다른 플러그인이 번호를 매깁니다.',
+  'batch.warning': '디스크의 파일이 변경되며 한 번의 실행 취소로는 되돌릴 수 없습니다. 확신이 없으면 먼저 백업하세요.',
+  'batch.apply': '적용',
+  'batch.cancel': '취소',
+  'batch.done': '노트 {notes}개의 제목 {headings}개를 변경했습니다.',
 };
 
 export default ko;
