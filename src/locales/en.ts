@@ -101,6 +101,17 @@ const en = {
   'folderRules.delete': 'Delete rule',
   'folderRules.up': 'Move up',
   'folderRules.down': 'Move down',
+  'command.numberFolder': 'Number headings in a folder…',
+  'command.removeFolder': 'Remove heading numbers in a folder…',
+  'batch.titleNumber': 'Number headings in {folder}',
+  'batch.titleRemove': 'Remove heading numbers in {folder}',
+  'batch.summary': '{notes} notes would change ({headings} headings in total).',
+  'batch.none': 'No note in this folder needs changing.',
+  'batch.skipped': '{count} notes are left alone: numbering is off for them, or another plugin numbers them.',
+  'batch.warning': 'This changes the files on disk, and one undo cannot take it back. Back up first if unsure.',
+  'batch.apply': 'Apply',
+  'batch.cancel': 'Cancel',
+  'batch.done': 'Changed {headings} headings in {notes} notes.',
 } as const;
 
 export default en;

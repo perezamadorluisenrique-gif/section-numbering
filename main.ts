@@ -20,7 +20,7 @@ import { DEFAULT_NUMBERING, DEFAULT_TEMPLATE, isValidTemplate, planNumbering, pl
 import type { NumberStyle, NumberingSettings, Plan, Separator, ShownNumber } from './src/numbering.ts';
 import { t } from './src/i18n.ts';
 import { outlineLabels } from './src/outline.ts';
-import { normalizeFolder, renameRules, ruleFor, ruleTemplates } from './src/rules.ts';
+import { contains, normalizeFolder, renameRules, ruleFor, ruleTemplates } from './src/rules.ts';
 import type { FolderRule } from './src/rules.ts';
 import type { OutlineHeading } from './src/outline.ts';
 import { moreDefinitions, renderMore } from './src/more-link.ts';
@@ -176,6 +176,19 @@ export default class SectionNumberingPlugin extends Plugin {
         const settings = this.settingsFor(editor.getValue(), ctx.file?.path ?? '');
         if (settings) void this.apply(editor, ctx.file, planRemoval(editor.getValue(), settings), 'removed');
       },
+    });
+
+    this.addCommand({
+      id: 'number-folder',
+      name: t('command.numberFolder'),
+      icon: 'folder-tree',
+      callback: () => this.chooseFolderBatch('number'),
+    });
+    this.addCommand({
+      id: 'remove-folder-numbers',
+      name: t('command.removeFolder'),
+      icon: 'folder-x',
+      callback: () => this.chooseFolderBatch('remove'),
     });
 
     this.addCommand({
@@ -497,6 +510,82 @@ export default class SectionNumberingPlugin extends Plugin {
     await this.rememberTemplates(settings);
   }
 
+  /** Asks for a folder, then shows what the batch would change before it writes anything. */
+  private chooseFolderBatch(mode: BatchMode): void {
+    new FolderPicker(this.app, (folder) => {
+      void this.previewBatch(folder, mode).then((preview) => new BatchModal(this.app, this, folder, mode, preview).open());
+    }).open();
+  }
+
+  /**
+   * The edits that numbering (or removing numbers from) one note's text
+   * comes to, links within the note and its table of contents included, or
+   * null when the note is left alone. Worked out from `text`, so it can run
+   * again on the freshest text just before writing.
+   */
+  private batchEdits(file: TFile, text: string, mode: BatchMode): { edits: Edit[]; plan: Plan } | null {
+    const settings = this.settingsFor(text, file.path, true);
+    if (!settings) return null;
+    const plan = mode === 'number' ? planNumbering(text, settings) : planRemoval(text, settings);
+    const contents = updateContents(text, applyEdits(text, plan.edits), settings, this.anchorFor(text));
+    if (plan.changed === 0 && !contents) return { edits: [], plan };
+    return { edits: this.noteEdits(text, file, plan, contents), plan };
+  }
+
+  /** Which notes under a folder a batch would change, and which it leaves alone. Reads, never writes. */
+  async previewBatch(folder: TFolder, mode: BatchMode): Promise<BatchPreview> {
+    const root = normalizeFolder(folder.path === '/' ? '' : folder.path);
+    const preview: BatchPreview = { rows: [], skipped: 0 };
+    const files = this.app.vault.getMarkdownFiles().filter((file) => contains(root, file.path));
+    for (const file of files.sort((a, b) => a.path.localeCompare(b.path))) {
+      const text = this.openText(file.path) ?? (await this.app.vault.cachedRead(file));
+      const result = this.batchEdits(file, text, mode);
+      if (!result) preview.skipped++;
+      else if (result.edits.length > 0) preview.rows.push({ file, headings: result.plan.changed });
+    }
+    return preview;
+  }
+
+  /** Writes a batch note by note, each from its freshest text, then fixes the links in the rest of the vault. */
+  async applyBatch(rows: BatchRow[], mode: BatchMode): Promise<void> {
+    let headings = 0;
+    let notes = 0;
+    let links = 0;
+    let linkNotes = 0;
+    for (const { file } of rows) {
+      let done: { plan: Plan; settings: NumberingSettings } | null = null;
+      let after = '';
+      await this.app.vault.process(file, (data) => {
+        const result = this.batchEdits(file, data, mode);
+        if (!result || result.edits.length === 0) return data;
+        after = applyEdits(data, result.edits);
+        done = { plan: result.plan, settings: this.settingsFor(data, file.path, true) ?? this.settings };
+        return after;
+      });
+      if (!done) continue;
+      const { plan, settings } = done as { plan: Plan; settings: NumberingSettings };
+      headings += plan.changed;
+      notes++;
+      if (this.settings.updateLinks && plan.renames.size > 0) {
+        const moved = await this.updateLinksElsewhere(file, plan.renames);
+        links += moved.links;
+        linkNotes += moved.notes;
+      }
+      this.extensions.emit('renumbered', {
+        path: file.path,
+        text: after,
+        kind: mode === 'number' ? 'numbered' : 'removed',
+        renames: new Map(plan.renames),
+        changed: plan.changed,
+        linksUpdated: this.settings.updateLinks,
+      });
+      await this.rememberTemplates(settings);
+    }
+    let message = t('batch.done', { headings, notes });
+    if (links > 0) message += ` ${linksUpdated(links, linkNotes)}`;
+    new Notice(message);
+  }
+
   /** The plan's edits, the links within the note that follow them, and the table of contents, as one list. */
   private noteEdits(text: string, file: TFile | null, plan: Plan, contents: Edit | null): Edit[] {
     // Links inside the table of contents are rewritten with it, not here.
@@ -751,6 +840,65 @@ function cleanRules(stored: unknown): FolderRule[] {
     rules.push({ folder: normalizeFolder(rule.folder), value: rule.value, show });
   }
   return rules;
+}
+
+type BatchMode = 'number' | 'remove';
+interface BatchRow {
+  file: TFile;
+  headings: number;
+}
+interface BatchPreview {
+  rows: BatchRow[];
+  skipped: number;
+}
+
+/** What a folder batch would change, listed before anything is written. */
+class BatchModal extends Modal {
+  constructor(
+    app: App,
+    private plugin: SectionNumberingPlugin,
+    private folder: TFolder,
+    private mode: BatchMode,
+    private preview: BatchPreview,
+  ) {
+    super(app);
+  }
+
+  onOpen(): void {
+    const { contentEl, preview } = this;
+    const name = this.folder.path === '/' ? '/' : this.folder.path;
+    this.titleEl.setText(t(this.mode === 'number' ? 'batch.titleNumber' : 'batch.titleRemove', { folder: name }));
+    if (preview.rows.length === 0) {
+      contentEl.createEl('p', { text: t('batch.none') });
+    } else {
+      const total = preview.rows.reduce((sum, row) => sum + row.headings, 0);
+      contentEl.createEl('p', { text: t('batch.summary', { notes: preview.rows.length, headings: total }) });
+      const list = contentEl.createEl('ul', { cls: 'section-numbering-batch-list' });
+      for (const row of preview.rows) list.createEl('li', { text: `${row.file.path} (${row.headings})` });
+      contentEl.createEl('p', { text: t('batch.warning'), cls: 'setting-item-description' });
+    }
+    if (preview.skipped > 0) {
+      contentEl.createEl('p', { text: t('batch.skipped', { count: preview.skipped }), cls: 'setting-item-description' });
+    }
+    const buttons = new Setting(contentEl);
+    if (preview.rows.length > 0) {
+      buttons.addButton((button) =>
+        button
+          .setButtonText(t('batch.apply'))
+          .setCta()
+          .onClick(() => {
+            button.setDisabled(true);
+            this.close();
+            void this.plugin.applyBatch(preview.rows, this.mode);
+          }),
+      );
+    }
+    buttons.addButton((button) => button.setButtonText(t('batch.cancel')).onClick(() => this.close()));
+  }
+
+  onClose(): void {
+    this.contentEl.empty();
+  }
 }
 
 /** Picks one folder of the vault, the root included. */

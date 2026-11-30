@@ -98,6 +98,17 @@ const ptBR: Messages = {
   'folderRules.delete': 'Excluir regra',
   'folderRules.up': 'Subir',
   'folderRules.down': 'Descer',
+  'command.numberFolder': 'Numerar os títulos de uma pasta…',
+  'command.removeFolder': 'Remover os números dos títulos de uma pasta…',
+  'batch.titleNumber': 'Numerar títulos em {folder}',
+  'batch.titleRemove': 'Remover números de títulos em {folder}',
+  'batch.summary': '{notes} notas seriam alteradas ({headings} títulos no total).',
+  'batch.none': 'Nenhuma nota desta pasta precisa de alteração.',
+  'batch.skipped': '{count} notas ficam como estão: a numeração está desativada para elas, ou outro plugin as numera.',
+  'batch.warning': 'Isto altera os arquivos no disco, e um único desfazer não o reverte. Faça um backup antes se tiver dúvida.',
+  'batch.apply': 'Aplicar',
+  'batch.cancel': 'Cancelar',
+  'batch.done': '{headings} títulos alterados em {notes} notas.',
 };
 
 export default ptBR;

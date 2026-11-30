@@ -91,6 +91,17 @@ const zh: Messages = {
   'folderRules.delete': '删除规则',
   'folderRules.up': '上移',
   'folderRules.down': '下移',
+  'command.numberFolder': '为文件夹中的标题编号…',
+  'command.removeFolder': '移除文件夹中的标题编号…',
+  'batch.titleNumber': '为 {folder} 中的标题编号',
+  'batch.titleRemove': '移除 {folder} 中的标题编号',
+  'batch.summary': '将更改 {notes} 篇笔记（共 {headings} 个标题）。',
+  'batch.none': '此文件夹中没有需要更改的笔记。',
+  'batch.skipped': '{count} 篇笔记保持不变：它们已关闭编号，或由其他插件编号。',
+  'batch.warning': '这会修改磁盘上的文件，一次撤销无法还原。如有疑问请先备份。',
+  'batch.apply': '应用',
+  'batch.cancel': '取消',
+  'batch.done': '已更改 {notes} 篇笔记中的 {headings} 个标题。',
 };
 
 export default zh;

@@ -98,6 +98,17 @@ const fr: Messages = {
   'folderRules.delete': 'Supprimer la règle',
   'folderRules.up': 'Monter',
   'folderRules.down': 'Descendre',
+  'command.numberFolder': 'Numéroter les titres d\'un dossier…',
+  'command.removeFolder': 'Retirer les numéros des titres d\'un dossier…',
+  'batch.titleNumber': 'Numéroter les titres dans {folder}',
+  'batch.titleRemove': 'Retirer les numéros des titres dans {folder}',
+  'batch.summary': '{notes} notes seraient modifiées ({headings} titres au total).',
+  'batch.none': 'Aucune note de ce dossier n\'a besoin de changement.',
+  'batch.skipped': '{count} notes sont laissées telles quelles : la numérotation est désactivée pour elles, ou un autre plugin les numérote.',
+  'batch.warning': 'Cela modifie les fichiers sur le disque, et un seul annuler ne le défait pas. Faites une sauvegarde en cas de doute.',
+  'batch.apply': 'Appliquer',
+  'batch.cancel': 'Annuler',
+  'batch.done': '{headings} titres modifiés dans {notes} notes.',
 };
 
 export default fr;

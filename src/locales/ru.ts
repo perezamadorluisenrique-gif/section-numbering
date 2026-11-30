@@ -98,6 +98,17 @@ const ru: Messages = {
   'folderRules.delete': 'Удалить правило',
   'folderRules.up': 'Вверх',
   'folderRules.down': 'Вниз',
+  'command.numberFolder': 'Пронумеровать заголовки в папке…',
+  'command.removeFolder': 'Убрать номера заголовков в папке…',
+  'batch.titleNumber': 'Нумерация заголовков в {folder}',
+  'batch.titleRemove': 'Удаление номеров заголовков в {folder}',
+  'batch.summary': 'Изменится заметок: {notes} (заголовков всего: {headings}).',
+  'batch.none': 'В этой папке нет заметок, которые нужно менять.',
+  'batch.skipped': 'Не затронуто заметок: {count}. Для них нумерация отключена или их нумерует другой плагин.',
+  'batch.warning': 'Файлы на диске изменятся, и одно отмена не вернёт их. Если сомневаетесь, сначала сделайте копию.',
+  'batch.apply': 'Применить',
+  'batch.cancel': 'Отмена',
+  'batch.done': 'Изменено заголовков: {headings}, заметок: {notes}.',
 };
 
 export default ru;

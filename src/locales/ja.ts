@@ -96,6 +96,17 @@ const ja: Messages = {
   'folderRules.delete': 'ルールを削除',
   'folderRules.up': '上へ',
   'folderRules.down': '下へ',
+  'command.numberFolder': 'フォルダ内の見出しに番号を付ける…',
+  'command.removeFolder': 'フォルダ内の見出し番号を削除…',
+  'batch.titleNumber': '{folder} の見出しに番号を付ける',
+  'batch.titleRemove': '{folder} の見出し番号を削除',
+  'batch.summary': '{notes} 件のノートが変更されます（見出し合計 {headings} 件）。',
+  'batch.none': 'このフォルダに変更が必要なノートはありません。',
+  'batch.skipped': '{count} 件のノートは対象外です。番号付けがオフか、別のプラグインが番号を付けています。',
+  'batch.warning': 'ディスク上のファイルを変更し、1回の元に戻すでは戻せません。不安ならバックアップを取ってください。',
+  'batch.apply': '適用',
+  'batch.cancel': 'キャンセル',
+  'batch.done': '{notes} 件のノートで {headings} 件の見出しを変更しました。',
 };
 
 export default ja;

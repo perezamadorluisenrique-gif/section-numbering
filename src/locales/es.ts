@@ -98,6 +98,17 @@ const es: Messages = {
   'folderRules.delete': 'Borrar regla',
   'folderRules.up': 'Subir',
   'folderRules.down': 'Bajar',
+  'command.numberFolder': 'Numerar los encabezados de una carpeta…',
+  'command.removeFolder': 'Quitar los números de los encabezados de una carpeta…',
+  'batch.titleNumber': 'Numerar encabezados en {folder}',
+  'batch.titleRemove': 'Quitar números de encabezados en {folder}',
+  'batch.summary': 'Cambiarían {notes} notas ({headings} encabezados en total).',
+  'batch.none': 'Ninguna nota de esta carpeta necesita cambios.',
+  'batch.skipped': '{count} notas se dejan como están: la numeración está desactivada para ellas, o las numera otro plugin.',
+  'batch.warning': 'Esto cambia los archivos en el disco y un solo deshacer no lo revierte. Haz una copia antes si tienes dudas.',
+  'batch.apply': 'Aplicar',
+  'batch.cancel': 'Cancelar',
+  'batch.done': 'Se cambiaron {headings} encabezados en {notes} notas.',
 };
 
 export default es;

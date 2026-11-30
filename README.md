@@ -132,6 +132,7 @@ Block references (`#^id`) are not headings and are never touched.
 | Copy this note with heading numbers | Copies the note with the numbers written in, leaving the note as it is. |
 | Save numbering settings to this note's properties | Writes the plugin's current settings into the note's `number headings` property, so the note keeps numbering this way whatever the settings become. |
 | Add a numbering rule for this note's folder | Gives the note's folder a rule that holds the plugin's current settings, and opens the folder rules to edit it. |
+| Number headings in a folder… / Remove heading numbers in a folder… | Pick a folder and see which notes would change before anything is written. Applying numbers (or removes the numbers from) every note under it, subfolders included, each with its own settings, its table of contents and the links to its headings in the rest of the vault. Notes set to `off`, or numbered by another plugin, are left alone. |
 
 None has a hotkey by default; assign one in **Settings → Hotkeys**.
 
@@ -139,6 +140,9 @@ In the note you are editing, the headings and the links change in one edit, so
 a single **undo** puts everything back. Links in other notes are changed on
 disk, and undo in this note does not reach them — number again, or remove the
 numbers, to change them back.
+
+The folder commands write to many notes at once and are not one undo: they show
+the list first, and a backup is a good idea before a large folder.
 
 ## Table of contents
 
