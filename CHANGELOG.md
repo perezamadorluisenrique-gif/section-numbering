@@ -4,6 +4,10 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.14.0
+
+- Optional, static Pro tip after Copy with numbers. Turn it off with Show Pro tips.
+
 ## 0.13.0
 
 - **Number through embedded notes.** A new setting, off by default, carries the shown numbers through notes embedded with `![[note]]` or `![[note#Section]]`: the headings of the embedding note carry on past each embed, and the embedded headings get their numbers in place, in reading view and in the live table of contents (whose entries for embedded headings link to the embedded note). Display only: no note is written to. Embeds inside embeds are followed, a loop is cut, and a note embedded more than once is not numbered and a notice says so. The headings inside an embed are numbered in Live Preview and reading view.
