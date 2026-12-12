@@ -32,6 +32,8 @@ const en = {
   'notice.propertiesFailed': "Could not write this note's properties. Check that they are valid YAML.",
   'notice.noteOff': 'This note has "number headings: off" in its properties, so its headings were left alone.',
   'notice.claimed': '{owner} numbers this note, so its headings were left alone.',
+  'notice.embedRepeated': '"{note}" is embedded more than once in this note, so its headings are not numbered.',
+  'notice.embedCycle': 'An embed in this note leads back to a note already being read, so it was left out of the numbering.',
   'notice.unknownProfile': 'This note has "numbering profile: {profile}" in its properties and no active plugin handles it, so its headings were left alone.',
   'notice.nothingToChangeContentsUpdated': 'No heading needed changing. Updated the table of contents.',
   'notice.nothingToChange': 'No heading needed changing.',
@@ -56,6 +58,9 @@ const en = {
   'setting.showNumbers.name': 'Show numbers without changing notes',
   'setting.showNumbers.desc':
     'Draw the numbers in front of headings, in the editor and in reading view, without writing them into the note. Links keep working with nothing to rewrite. A note whose headings already have written numbers, or whose properties say "number headings: off", is left as it is.',
+  'setting.followEmbeds.name': 'Number through embedded notes',
+  'setting.followEmbeds.desc':
+    'Carry the shown numbers through notes embedded with ![[note]] or ![[note#Section]], in reading view and in the live table of contents. Display only: no note is changed. A note embedded more than once is not numbered. Needs the numbers to be shown without changing notes.',
   'setting.showInOutline.name': 'Show numbers in the Outline',
   'setting.showInOutline.desc':
     'When numbers are shown without changing notes, also show them in front of the headings in the Outline sidebar. Has no effect on notes whose numbers are written into the text, which the Outline already shows.',
@@ -106,6 +111,17 @@ const en = {
   'folderRules.delete': 'Delete rule',
   'folderRules.up': 'Move up',
   'folderRules.down': 'Move down',
+  'command.numberFolder': 'Number headings in a folder…',
+  'command.removeFolder': 'Remove heading numbers in a folder…',
+  'batch.titleNumber': 'Number headings in {folder}',
+  'batch.titleRemove': 'Remove heading numbers in {folder}',
+  'batch.summary': '{notes} notes would change ({headings} headings in total).',
+  'batch.none': 'No note in this folder needs changing.',
+  'batch.skipped': '{count} notes are left alone: numbering is off for them, or another plugin numbers them.',
+  'batch.warning': 'This changes the files on disk, and one undo cannot take it back. Back up first if unsure.',
+  'batch.apply': 'Apply',
+  'batch.cancel': 'Cancel',
+  'batch.done': 'Changed {headings} headings in {notes} notes.',
 } as const;
 
 export default en;

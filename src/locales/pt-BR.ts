@@ -29,6 +29,8 @@ const ptBR: Messages = {
   'notice.propertiesFailed': 'Não foi possível escrever as propriedades desta nota. Verifique se são YAML válido.',
   'notice.noteOff': 'Esta nota tem "number headings: off" nas propriedades, então seus títulos foram deixados como estavam.',
   'notice.claimed': '{owner} numbers this note, so its headings were left alone.',
+  'notice.embedRepeated': '"{note}" is embedded more than once in this note, so its headings are not numbered.',
+  'notice.embedCycle': 'An embed in this note leads back to a note already being read, so it was left out of the numbering.',
   'notice.unknownProfile': 'This note has "numbering profile: {profile}" in its properties and no active plugin handles it, so its headings were left alone.',
   'notice.nothingToChangeContentsUpdated': 'Nenhum título precisou de alteração. Índice atualizado.',
   'notice.nothingToChange': 'Nenhum título precisou de alteração.',
@@ -53,6 +55,9 @@ const ptBR: Messages = {
   'setting.showNumbers.name': 'Mostrar números sem alterar as notas',
   'setting.showNumbers.desc':
     'Desenha os números na frente dos títulos, no editor e na visualização de leitura, sem escrevê-los na nota. Os links continuam funcionando sem nada para reescrever. Uma nota cujos títulos já têm números escritos, ou cujas propriedades dizem "number headings: off", fica como está.',
+  'setting.followEmbeds.name': 'Numerar através de notas incorporadas',
+  'setting.followEmbeds.desc':
+    'Continua os números exibidos através das notas incorporadas com ![[nota]] ou ![[nota#Seção]], na leitura e no sumário dinâmico. Apenas exibição: nenhuma nota é alterada. Uma nota incorporada mais de uma vez não é numerada. Requer exibir os números sem alterar as notas.',
   'setting.showInOutline.name': 'Mostrar números no Sumário',
   'setting.showInOutline.desc':
     'Quando os números são mostrados sem alterar as notas, também os mostra na frente dos títulos na barra lateral do Sumário. Não tem efeito em notas cujos números estão escritos no texto, que o Sumário já mostra.',
@@ -103,6 +108,17 @@ const ptBR: Messages = {
   'folderRules.delete': 'Excluir regra',
   'folderRules.up': 'Subir',
   'folderRules.down': 'Descer',
+  'command.numberFolder': 'Numerar os títulos de uma pasta…',
+  'command.removeFolder': 'Remover os números dos títulos de uma pasta…',
+  'batch.titleNumber': 'Numerar títulos em {folder}',
+  'batch.titleRemove': 'Remover números de títulos em {folder}',
+  'batch.summary': '{notes} notas seriam alteradas ({headings} títulos no total).',
+  'batch.none': 'Nenhuma nota desta pasta precisa de alteração.',
+  'batch.skipped': '{count} notas ficam como estão: a numeração está desativada para elas, ou outro plugin as numera.',
+  'batch.warning': 'Isto altera os arquivos no disco, e um único desfazer não o reverte. Faça um backup antes se tiver dúvida.',
+  'batch.apply': 'Aplicar',
+  'batch.cancel': 'Cancelar',
+  'batch.done': '{headings} títulos alterados em {notes} notas.',
 };
 
 export default ptBR;

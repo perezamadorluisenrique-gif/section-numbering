@@ -1,7 +1,7 @@
 import { App, Editor, FuzzySuggestModal, ItemView, MarkdownRenderChild, MarkdownView, Modal, Notice, Plugin, PluginSettingTab, Setting, TFile, TFolder, editorInfoField } from 'obsidian';
 import type { MarkdownPostProcessorContext, SettingDefinitionItem, View } from 'obsidian';
 
-import { NUMBER_CLASS, shownNumbersExtension } from './editor.ts';
+import { NUMBER_CLASS, embedHostsExtension, shownNumbersExtension } from './editor.ts';
 import { AUTO_USER_EVENT, autoNumberingListener, isComposing } from './auto-editor.ts';
 import type { EditorView } from '@codemirror/view';
 
@@ -11,6 +11,8 @@ import { AutoScheduler, autoSource, composeRenames, hasWrittenNumbers, lineCh, l
 import type { PassResult } from './src/auto.ts';
 import { DEFAULT_ANCHOR, hasContents, newContents, updateContents } from './src/contents.ts';
 import { FRONT_MATTER_KEY, contentsAnchor, frontMatterValue, isFrontMatterKey, settingsToValue, valueContentsAnchor } from './src/frontmatter.ts';
+import { liveEntriesThrough, numbersThroughEmbeds, shapeOf } from './src/embeds.ts';
+import type { Resolve, ThroughEmbeds } from './src/embeds.ts';
 import { decideNote } from './src/guard.ts';
 import { retargetLinks } from './src/links.ts';
 import { LIVE_CONTENTS_LANGUAGE, headingLink, liveContentsEntries, newLiveBlock, parseLiveOptions } from './src/live.ts';
@@ -20,7 +22,7 @@ import { DEFAULT_NUMBERING, DEFAULT_TEMPLATE, isValidTemplate, planNumbering, pl
 import type { NumberStyle, NumberingSettings, Plan, Separator, ShownNumber } from './src/numbering.ts';
 import { t } from './src/i18n.ts';
 import { outlineLabels } from './src/outline.ts';
-import { normalizeFolder, renameRules, ruleFor, ruleTemplates } from './src/rules.ts';
+import { contains, normalizeFolder, renameRules, ruleFor, ruleTemplates } from './src/rules.ts';
 import type { FolderRule } from './src/rules.ts';
 import type { OutlineHeading } from './src/outline.ts';
 import { moreDefinitions, renderMore } from './src/more-link.ts';
@@ -34,6 +36,8 @@ interface SectionNumberingSettings extends NumberingSettings, HintSettings {
   readFrontMatter: boolean;
   /** Draw the numbers in front of headings that have none, without changing the note. */
   showNumbers: boolean;
+  /** Carry the shown numbers through notes embedded with `![[note]]`. Display only. */
+  followEmbeds: boolean;
   /** Also draw the shown numbers in the core Outline pane. */
   showInOutline: boolean;
   /** Numbering of its own for every note under a folder. */
@@ -49,6 +53,7 @@ const DEFAULT_SETTINGS: SectionNumberingSettings = {
   updateLinks: true,
   readFrontMatter: true,
   showNumbers: false,
+  followEmbeds: false,
   showInOutline: true,
   folderRules: [],
   autoNumber: false,
@@ -89,10 +94,19 @@ export default class SectionNumberingPlugin extends Plugin {
       ),
     );
     this.registerMarkdownPostProcessor((el, ctx) => this.numberReadingView(el, ctx));
+    this.registerEditorExtension(embedHostsExtension((view) => this.numberEditorEmbeds(view), () => this.version));
     this.registerEditorExtension(
       autoNumberingListener((view, kind) => {
         const path = view.state.field(editorInfoField, false)?.file?.path;
         if (path) this.auto.edited(view, path, kind);
+      }),
+    );
+    // An embedded note that changes moves the numbers of the notes that embed it.
+    this.registerEvent(
+      this.app.vault.on('modify', (file) => {
+        if (this.settings.followEmbeds && file instanceof TFile && this.embedTexts.has(file.path)) {
+          this.loadEmbed(file);
+        }
       }),
     );
     // Leaving a note sends its renamed headings to the links in other notes.
@@ -183,6 +197,19 @@ export default class SectionNumberingPlugin extends Plugin {
     });
 
     this.addCommand({
+      id: 'number-folder',
+      name: t('command.numberFolder'),
+      icon: 'folder-tree',
+      callback: () => this.chooseFolderBatch('number'),
+    });
+    this.addCommand({
+      id: 'remove-folder-numbers',
+      name: t('command.removeFolder'),
+      icon: 'folder-x',
+      callback: () => this.chooseFolderBatch('remove'),
+    });
+
+    this.addCommand({
       id: 'table-of-contents',
       name: t('command.tableOfContents'),
       icon: 'list-tree',
@@ -262,6 +289,7 @@ export default class SectionNumberingPlugin extends Plugin {
   }
 
   onunload(): void {
+    if (this.embedRedraw !== null) window.clearTimeout(this.embedRedraw);
     this.extensions.close();
     this.api = null;
   }
@@ -362,9 +390,79 @@ export default class SectionNumberingPlugin extends Plugin {
 
   /** The numbers to draw for a note's text: none unless showing is on and the note allows it. */
   numbersToShow(text: string, path: string): ShownNumber[] {
+    const through = this.throughEmbeds(text, path);
+    if (through) return through.own;
     if (!this.showsNumbers(path)) return [];
     const settings = this.settingsFor(text, path, true);
     return settings ? shownNumbers(text, settings) : [];
+  }
+
+  /**
+   * The note's numbers read through the notes it embeds, or null when that
+   * option is off, numbers are not shown for the note, or the note holds no
+   * embed worth following (then the plain numbers apply).
+   */
+  private throughEmbeds(text: string, path: string): ThroughEmbeds | null {
+    if (!this.settings.followEmbeds || !this.showsNumbers(path)) return null;
+    const settings = this.settingsFor(text, path, true);
+    if (!settings) return null;
+    const shape = shapeOf(text);
+    if (shape.embeds.length === 0) return null;
+    const through = numbersThroughEmbeds(path, shape, settings, this.resolveEmbed);
+    for (const warning of through.warnings) {
+      const key = `${path}|${warning.kind}|${warning.label}`;
+      if (this.warnedEmbeds.has(key)) continue;
+      this.warnedEmbeds.add(key);
+      new Notice(
+        warning.kind === 'repeated' ? t('notice.embedRepeated', { note: warning.label }) : t('notice.embedCycle'),
+      );
+    }
+    return through;
+  }
+
+  /** Embeds already warned about, so a notice shows once and not on every keystroke. */
+  private warnedEmbeds = new Set<string>();
+  /** The text of embedded notes, read ahead of time because drawing numbers cannot wait for the disk. */
+  private embedTexts = new Map<string, string>();
+  private embedLoading = new Set<string>();
+  private embedRedraw: number | null = null;
+
+  /**
+   * What an embed in a note points at: a Markdown note that this plugin may
+   * number. Notes set to `off`, or numbered by another plugin, are skipped.
+   * A note not read yet is skipped for now and drawn once its text arrives.
+   */
+  private resolveEmbed: Resolve = (target, from) => {
+    const file = this.app.metadataCache.getFirstLinkpathDest(target, from);
+    if (!file || file.extension !== 'md') return null;
+    const text = this.embedTexts.get(file.path);
+    if (text === undefined) {
+      this.loadEmbed(file);
+      return null;
+    }
+    if (this.settingsFor(text, file.path, true) === null) return null;
+    return { path: file.path, shape: shapeOf(text) };
+  };
+
+  private loadEmbed(file: TFile): void {
+    if (this.embedLoading.has(file.path)) return;
+    this.embedLoading.add(file.path);
+    void this.app.vault
+      .cachedRead(file)
+      .then((text) => {
+        this.embedTexts.set(file.path, text);
+        this.scheduleEmbedRedraw();
+      })
+      .catch((error: unknown) => console.error('Section Numbering: could not read an embedded note', error))
+      .finally(() => this.embedLoading.delete(file.path));
+  }
+
+  private scheduleEmbedRedraw(): void {
+    if (this.embedRedraw !== null) window.clearTimeout(this.embedRedraw);
+    this.embedRedraw = window.setTimeout(() => {
+      this.embedRedraw = null;
+      this.redraw();
+    }, 250);
   }
 
   /** Whether numbers are drawn for a note: its folder's rule says so, or else the plugin's setting does. */
@@ -376,6 +474,8 @@ export default class SectionNumberingPlugin extends Plugin {
   /** The live table of contents' entries for a note's text. */
   liveEntries(text: string, source: string, path: string) {
     const settings = this.settingsFor(text, path, true) ?? this.settings;
+    const through = this.throughEmbeds(text, path);
+    if (through) return liveEntriesThrough(through, path, settings, parseLiveOptions(source));
     return liveContentsEntries(text, settings, parseLiveOptions(source), this.numbersToShow(text, path).length > 0);
   }
 
@@ -394,6 +494,7 @@ export default class SectionNumberingPlugin extends Plugin {
    * (an embed, a hover preview), nothing is drawn: the line would be a guess.
    */
   private numberReadingView(el: HTMLElement, ctx: MarkdownPostProcessorContext): void {
+    this.numberEmbeds(el, ctx);
     const headings = el.querySelectorAll('h1, h2, h3, h4, h5, h6');
     if (headings.length === 0) return;
     if (!this.showsNumbers(ctx.sourcePath)) return;
@@ -409,6 +510,73 @@ export default class SectionNumberingPlugin extends Plugin {
     const heading = headings[0];
     if (heading.querySelector(`.${NUMBER_CLASS}`)) return;
     heading.prepend(createSpan({ cls: NUMBER_CLASS, text: number, attr: { 'aria-hidden': 'true' } }));
+  }
+
+  /**
+   * Reading view, with "Number through embedded notes" on: puts the numbers
+   * in front of the headings an embed shows. The embed is drawn after this
+   * runs, so it is watched until its headings arrive. Headings are matched
+   * to numbers in reading order and by level; one that does not match is
+   * left without a number rather than given a wrong one.
+   */
+  private numberEmbeds(el: HTMLElement, ctx: MarkdownPostProcessorContext): void {
+    if (!this.settings.followEmbeds || !this.showsNumbers(ctx.sourcePath)) return;
+    const info = ctx.getSectionInfo(el);
+    if (!info) return;
+    const hosts = Array.from(el.querySelectorAll<HTMLElement>('.internal-embed')).filter(
+      (host) => !host.parentElement?.closest('.internal-embed'),
+    );
+    if (hosts.length === 0) return;
+    const through = this.throughEmbeds(info.text, ctx.sourcePath);
+    if (!through) return;
+    const refs = shapeOf(info.text).embeds.filter((e) => e.line >= info.lineStart && e.line <= info.lineEnd);
+    hosts.forEach((host, index) => {
+      const numbers = refs.length === hosts.length ? (through.embeds.find((e) => e.line === refs[index].line)?.numbers ?? []) : [];
+      const child = new MarkdownRenderChild(host);
+      const apply = () => this.drawEmbedNumbers(host, numbers);
+      const observer = new MutationObserver(apply);
+      observer.observe(host, { childList: true, subtree: true });
+      child.register(() => observer.disconnect());
+      ctx.addChild(child);
+      apply();
+    });
+  }
+
+  /**
+   * Puts the numbers on the headings inside one embed. An embed draws its
+   * own headings with the numbers they would have standing alone, so those
+   * are corrected here, and any heading that has no matching number loses
+   * the stand-alone one rather than showing a wrong one.
+   */
+  private drawEmbedNumbers(host: HTMLElement, numbers: ShownNumber[]): void {
+    let next = 0;
+    host.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6').forEach((heading) => {
+      const level = Number(heading.tagName.slice(1));
+      const wanted = numbers[next];
+      const span = heading.querySelector<HTMLElement>(`.${NUMBER_CLASS}`);
+      if (!wanted || wanted.heading.level !== level) {
+        span?.remove();
+        return;
+      }
+      next++;
+      if (!span) heading.prepend(createSpan({ cls: NUMBER_CLASS, text: wanted.number, attr: { 'aria-hidden': 'true' } }));
+      else if (span.textContent !== wanted.number) span.textContent = wanted.number;
+    });
+  }
+
+  /** Editor (Live Preview): numbers the headings inside each embed widget, found by the line the widget stands on. */
+  private numberEditorEmbeds(view: EditorView): void {
+    const path = view.state.field(editorInfoField, false)?.file?.path ?? '';
+    if (!this.settings.followEmbeds || !this.showsNumbers(path)) return;
+    const hosts = Array.from(view.contentDOM.querySelectorAll<HTMLElement>('.internal-embed')).filter(
+      (host) => !host.parentElement?.closest('.internal-embed'),
+    );
+    if (hosts.length === 0) return;
+    const through = this.throughEmbeds(view.state.doc.toString(), path);
+    for (const host of hosts) {
+      const line = view.state.doc.lineAt(view.posAtDOM(host)).number - 1;
+      this.drawEmbedNumbers(host, through?.embeds.find((e) => e.line === line)?.numbers ?? []);
+    }
   }
 
   /** Draws every open note again after the settings changed. */
@@ -528,6 +696,82 @@ export default class SectionNumberingPlugin extends Plugin {
     }
     new Notice(message);
     await this.rememberTemplates(settings);
+  }
+
+  /** Asks for a folder, then shows what the batch would change before it writes anything. */
+  private chooseFolderBatch(mode: BatchMode): void {
+    new FolderPicker(this.app, (folder) => {
+      void this.previewBatch(folder, mode).then((preview) => new BatchModal(this.app, this, folder, mode, preview).open());
+    }).open();
+  }
+
+  /**
+   * The edits that numbering (or removing numbers from) one note's text
+   * comes to, links within the note and its table of contents included, or
+   * null when the note is left alone. Worked out from `text`, so it can run
+   * again on the freshest text just before writing.
+   */
+  private batchEdits(file: TFile, text: string, mode: BatchMode): { edits: Edit[]; plan: Plan } | null {
+    const settings = this.settingsFor(text, file.path, true);
+    if (!settings) return null;
+    const plan = mode === 'number' ? planNumbering(text, settings) : planRemoval(text, settings);
+    const contents = updateContents(text, applyEdits(text, plan.edits), settings, this.anchorFor(text));
+    if (plan.changed === 0 && !contents) return { edits: [], plan };
+    return { edits: this.noteEdits(text, file, plan, contents), plan };
+  }
+
+  /** Which notes under a folder a batch would change, and which it leaves alone. Reads, never writes. */
+  async previewBatch(folder: TFolder, mode: BatchMode): Promise<BatchPreview> {
+    const root = normalizeFolder(folder.path === '/' ? '' : folder.path);
+    const preview: BatchPreview = { rows: [], skipped: 0 };
+    const files = this.app.vault.getMarkdownFiles().filter((file) => contains(root, file.path));
+    for (const file of files.sort((a, b) => a.path.localeCompare(b.path))) {
+      const text = this.openText(file.path) ?? (await this.app.vault.cachedRead(file));
+      const result = this.batchEdits(file, text, mode);
+      if (!result) preview.skipped++;
+      else if (result.edits.length > 0) preview.rows.push({ file, headings: result.plan.changed });
+    }
+    return preview;
+  }
+
+  /** Writes a batch note by note, each from its freshest text, then fixes the links in the rest of the vault. */
+  async applyBatch(rows: BatchRow[], mode: BatchMode): Promise<void> {
+    let headings = 0;
+    let notes = 0;
+    let links = 0;
+    let linkNotes = 0;
+    for (const { file } of rows) {
+      let done: { plan: Plan; settings: NumberingSettings } | null = null;
+      let after = '';
+      await this.app.vault.process(file, (data) => {
+        const result = this.batchEdits(file, data, mode);
+        if (!result || result.edits.length === 0) return data;
+        after = applyEdits(data, result.edits);
+        done = { plan: result.plan, settings: this.settingsFor(data, file.path, true) ?? this.settings };
+        return after;
+      });
+      if (!done) continue;
+      const { plan, settings } = done as { plan: Plan; settings: NumberingSettings };
+      headings += plan.changed;
+      notes++;
+      if (this.settings.updateLinks && plan.renames.size > 0) {
+        const moved = await this.updateLinksElsewhere(file, plan.renames);
+        links += moved.links;
+        linkNotes += moved.notes;
+      }
+      this.extensions.emit('renumbered', {
+        path: file.path,
+        text: after,
+        kind: mode === 'number' ? 'numbered' : 'removed',
+        renames: new Map(plan.renames),
+        changed: plan.changed,
+        linksUpdated: this.settings.updateLinks,
+      });
+      await this.rememberTemplates(settings);
+    }
+    let message = t('batch.done', { headings, notes });
+    if (links > 0) message += ` ${linksUpdated(links, linkNotes)}`;
+    new Notice(message);
   }
 
   /** The plan's edits, the links within the note that follow them, and the table of contents, as one list. */
@@ -767,7 +1011,7 @@ class LiveContents extends MarkdownRenderChild {
       }
       while (stack.length - 1 > entry.depth) stack.pop();
       lastItem = stack[stack.length - 1].createEl('li');
-      const href = headingLink(entry.heading);
+      const href = (entry.path ? entry.path.replace(/\.md$/, '') : '') + headingLink(entry.heading);
       lastItem.createEl('a', { cls: 'internal-link', text: entry.label, href, attr: { 'data-href': href } });
     }
   }
@@ -784,6 +1028,65 @@ function cleanRules(stored: unknown): FolderRule[] {
     rules.push({ folder: normalizeFolder(rule.folder), value: rule.value, show });
   }
   return rules;
+}
+
+type BatchMode = 'number' | 'remove';
+interface BatchRow {
+  file: TFile;
+  headings: number;
+}
+interface BatchPreview {
+  rows: BatchRow[];
+  skipped: number;
+}
+
+/** What a folder batch would change, listed before anything is written. */
+class BatchModal extends Modal {
+  constructor(
+    app: App,
+    private plugin: SectionNumberingPlugin,
+    private folder: TFolder,
+    private mode: BatchMode,
+    private preview: BatchPreview,
+  ) {
+    super(app);
+  }
+
+  onOpen(): void {
+    const { contentEl, preview } = this;
+    const name = this.folder.path === '/' ? '/' : this.folder.path;
+    this.titleEl.setText(t(this.mode === 'number' ? 'batch.titleNumber' : 'batch.titleRemove', { folder: name }));
+    if (preview.rows.length === 0) {
+      contentEl.createEl('p', { text: t('batch.none') });
+    } else {
+      const total = preview.rows.reduce((sum, row) => sum + row.headings, 0);
+      contentEl.createEl('p', { text: t('batch.summary', { notes: preview.rows.length, headings: total }) });
+      const list = contentEl.createEl('ul', { cls: 'section-numbering-batch-list' });
+      for (const row of preview.rows) list.createEl('li', { text: `${row.file.path} (${row.headings})` });
+      contentEl.createEl('p', { text: t('batch.warning'), cls: 'setting-item-description' });
+    }
+    if (preview.skipped > 0) {
+      contentEl.createEl('p', { text: t('batch.skipped', { count: preview.skipped }), cls: 'setting-item-description' });
+    }
+    const buttons = new Setting(contentEl);
+    if (preview.rows.length > 0) {
+      buttons.addButton((button) =>
+        button
+          .setButtonText(t('batch.apply'))
+          .setCta()
+          .onClick(() => {
+            button.setDisabled(true);
+            this.close();
+            void this.plugin.applyBatch(preview.rows, this.mode);
+          }),
+      );
+    }
+    buttons.addButton((button) => button.setButtonText(t('batch.cancel')).onClick(() => this.close()));
+  }
+
+  onClose(): void {
+    this.contentEl.empty();
+  }
 }
 
 /** Picks one folder of the vault, the root included. */
@@ -1143,6 +1446,7 @@ function settingRows(): SettingRow[] {
   const n = { n: '{n}' };
   return [
     { key: 'showNumbers', name: t('setting.showNumbers.name'), desc: t('setting.showNumbers.desc') },
+    { key: 'followEmbeds', name: t('setting.followEmbeds.name'), desc: t('setting.followEmbeds.desc') },
     { key: 'showInOutline', name: t('setting.showInOutline.name'), desc: t('setting.showInOutline.desc') },
     { key: 'autoNumber', name: t('setting.autoNumber.name'), desc: t('setting.autoNumber.desc') },
     {

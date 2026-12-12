@@ -49,6 +49,27 @@ clipboard with the numbers written in, for pasting elsewhere; the note itself
 is not changed. To keep the numbers in the file, use *Number headings in this
 note* instead.
 
+## Number through embedded notes
+
+A long text kept as `# Book`, `## Part one` and a few `![[chapter]]` embeds
+numbers as one: turn on **Number through embedded notes** (off by default,
+needs the shown numbers on) and the numbers carry on past each embed. The
+headings of the note that embeds go on counting after what an embed brought,
+and the embedded headings get their numbers in place, in reading view and in
+the live table of contents.
+
+- Works for `![[note]]` and `![[note#Section]]` (that section and what is
+  under it), and for embeds inside embeds. A loop is cut.
+- A note embedded more than once is not numbered, and a notice says which:
+  there is no right place for its numbers.
+- Display only. No note is written to, so there is nothing to renumber when
+  you move a chapter. Numbers written into the text are left as they are, and
+  with any written number in the text nothing is drawn, as in a single note.
+- The embedding note's settings number the whole text. An embedded note set to
+  `off`, or numbered by another plugin, is skipped.
+- The headings inside an embed are numbered in Live Preview and in reading
+  view.
+
 ## Keep numbers up to date as you write
 
 Turn on **Keep numbers up to date as you write** (off by default) and a note
@@ -132,6 +153,7 @@ Block references (`#^id`) are not headings and are never touched.
 | Copy this note with heading numbers | Copies the note with the numbers written in, leaving the note as it is. |
 | Save numbering settings to this note's properties | Writes the plugin's current settings into the note's `number headings` property, so the note keeps numbering this way whatever the settings become. |
 | Add a numbering rule for this note's folder | Gives the note's folder a rule that holds the plugin's current settings, and opens the folder rules to edit it. |
+| Number headings in a folder… / Remove heading numbers in a folder… | Pick a folder and see which notes would change before anything is written. Applying numbers (or removes the numbers from) every note under it, subfolders included, each with its own settings, its table of contents and the links to its headings in the rest of the vault. Notes set to `off`, or numbered by another plugin, are left alone. |
 
 None has a hotkey by default; assign one in **Settings → Hotkeys**.
 
@@ -139,6 +161,9 @@ In the note you are editing, the headings and the links change in one edit, so
 a single **undo** puts everything back. Links in other notes are changed on
 disk, and undo in this note does not reach them — number again, or remove the
 numbers, to change them back.
+
+The folder commands write to many notes at once and are not one undo: they show
+the list first, and a backup is a good idea before a large folder.
 
 ## Table of contents
 

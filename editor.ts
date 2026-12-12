@@ -63,3 +63,45 @@ export function shownNumbersExtension(numbersFor: (text: string, path: string) =
     { decorations: (plugin) => plugin.decorations },
   );
 }
+
+/**
+ * Calls `apply` whenever the editor's DOM may have gained an embed or its
+ * headings, which Obsidian draws after the fact, and when the note or the
+ * settings change. `apply` must be safe to repeat: it runs again on the
+ * changes it makes itself, and stops when it changes nothing.
+ */
+export function embedHostsExtension(apply: (view: EditorView) => void, version: () => number) {
+  return ViewPlugin.fromClass(
+    class {
+      private timer: number | null = null;
+      private seen = version();
+      private readonly observer: MutationObserver;
+
+      constructor(private readonly view: EditorView) {
+        this.observer = new MutationObserver(() => this.schedule());
+        this.observer.observe(view.contentDOM, { childList: true, subtree: true });
+        this.schedule();
+      }
+
+      update(update: ViewUpdate) {
+        if (update.docChanged || update.viewportChanged || this.seen !== version()) {
+          this.seen = version();
+          this.schedule();
+        }
+      }
+
+      schedule() {
+        if (this.timer !== null) return;
+        this.timer = window.setTimeout(() => {
+          this.timer = null;
+          apply(this.view);
+        }, 60);
+      }
+
+      destroy() {
+        this.observer.disconnect();
+        if (this.timer !== null) window.clearTimeout(this.timer);
+      }
+    },
+  );
+}

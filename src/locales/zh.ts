@@ -28,6 +28,8 @@ const zh: Messages = {
   'notice.propertiesFailed': '无法写入此笔记的属性。请检查它们是否是有效的 YAML。',
   'notice.noteOff': '此笔记的属性中有 "number headings: off"，因此其标题未做改动。',
   'notice.claimed': '{owner} numbers this note, so its headings were left alone.',
+  'notice.embedRepeated': '"{note}" is embedded more than once in this note, so its headings are not numbered.',
+  'notice.embedCycle': 'An embed in this note leads back to a note already being read, so it was left out of the numbering.',
   'notice.unknownProfile': 'This note has "numbering profile: {profile}" in its properties and no active plugin handles it, so its headings were left alone.',
   'notice.nothingToChangeContentsUpdated': '没有需要修改的标题。已更新目录。',
   'notice.nothingToChange': '没有需要修改的标题。',
@@ -52,6 +54,9 @@ const zh: Messages = {
   'setting.showNumbers.name': '显示编号但不修改笔记',
   'setting.showNumbers.desc':
     '在编辑器和阅读视图中，于标题前绘制编号，而不把它们写入笔记。链接照常有效，无需改写。标题已写有编号的笔记，或属性中写有 "number headings: off" 的笔记，保持原样。',
+  'setting.followEmbeds.name': '贯穿嵌入的笔记编号',
+  'setting.followEmbeds.desc':
+    '让显示的编号贯穿用 ![[笔记]] 或 ![[笔记#章节]] 嵌入的笔记，在阅读视图和实时目录中生效。仅为显示，不会修改任何笔记。被嵌入多次的笔记不编号。需要先开启“显示编号而不修改笔记”。',
   'setting.showInOutline.name': '在大纲中显示编号',
   'setting.showInOutline.desc': '在不修改笔记而显示编号时，同时在大纲侧边栏的标题前显示编号。对编号已写入正文的笔记无影响，大纲本来就会显示这些编号。',
   'setting.autoNumber.name': '输入时保持编号最新',
@@ -96,6 +101,17 @@ const zh: Messages = {
   'folderRules.delete': '删除规则',
   'folderRules.up': '上移',
   'folderRules.down': '下移',
+  'command.numberFolder': '为文件夹中的标题编号…',
+  'command.removeFolder': '移除文件夹中的标题编号…',
+  'batch.titleNumber': '为 {folder} 中的标题编号',
+  'batch.titleRemove': '移除 {folder} 中的标题编号',
+  'batch.summary': '将更改 {notes} 篇笔记（共 {headings} 个标题）。',
+  'batch.none': '此文件夹中没有需要更改的笔记。',
+  'batch.skipped': '{count} 篇笔记保持不变：它们已关闭编号，或由其他插件编号。',
+  'batch.warning': '这会修改磁盘上的文件，一次撤销无法还原。如有疑问请先备份。',
+  'batch.apply': '应用',
+  'batch.cancel': '取消',
+  'batch.done': '已更改 {notes} 篇笔记中的 {headings} 个标题。',
 };
 
 export default zh;

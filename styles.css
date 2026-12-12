@@ -38,3 +38,9 @@
 	border-color: currentColor;
 }
 /* pro-hint:end */
+
+.section-numbering-batch-list {
+  max-height: 40vh;
+  overflow-y: auto;
+  padding-left: 1.2em;
+}

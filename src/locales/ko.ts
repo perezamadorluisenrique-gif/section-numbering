@@ -29,6 +29,8 @@ const ko: Messages = {
   'notice.propertiesFailed': '이 노트의 속성을 쓸 수 없습니다. 올바른 YAML인지 확인하세요.',
   'notice.noteOff': '이 노트의 속성에 "number headings: off"가 있어 제목을 건드리지 않았습니다.',
   'notice.claimed': '{owner} numbers this note, so its headings were left alone.',
+  'notice.embedRepeated': '"{note}" is embedded more than once in this note, so its headings are not numbered.',
+  'notice.embedCycle': 'An embed in this note leads back to a note already being read, so it was left out of the numbering.',
   'notice.unknownProfile': 'This note has "numbering profile: {profile}" in its properties and no active plugin handles it, so its headings were left alone.',
   'notice.nothingToChangeContentsUpdated': '변경할 제목이 없습니다. 목차를 업데이트했습니다.',
   'notice.nothingToChange': '변경할 제목이 없습니다.',
@@ -53,6 +55,9 @@ const ko: Messages = {
   'setting.showNumbers.name': '노트를 변경하지 않고 번호 표시',
   'setting.showNumbers.desc':
     '노트에 쓰지 않고 편집기와 읽기 화면에서 제목 앞에 번호를 그려 보여 줍니다. 다시 쓸 것 없이 링크는 그대로 동작합니다. 제목에 번호가 이미 쓰여 있거나 속성에 "number headings: off"가 있는 노트는 그대로 둡니다.',
+  'setting.followEmbeds.name': '포함된 노트까지 이어서 번호 매기기',
+  'setting.followEmbeds.desc':
+    '![[노트]] 또는 ![[노트#섹션]]으로 포함된 노트까지 표시 번호를 이어 갑니다. 읽기 보기와 실시간 목차에 적용됩니다. 표시용일 뿐 노트는 바뀌지 않습니다. 여러 번 포함된 노트는 번호를 매기지 않습니다. 노트를 바꾸지 않고 번호를 표시하는 설정이 필요합니다.',
   'setting.showInOutline.name': '개요에 번호 표시',
   'setting.showInOutline.desc':
     '노트를 변경하지 않고 번호를 표시할 때, 개요 사이드바의 제목 앞에도 번호를 표시합니다. 번호가 본문에 쓰여 있는 노트에는 영향이 없으며, 개요는 이미 그 번호를 보여 줍니다.',
@@ -101,6 +106,17 @@ const ko: Messages = {
   'folderRules.delete': '규칙 삭제',
   'folderRules.up': '위로',
   'folderRules.down': '아래로',
+  'command.numberFolder': '폴더의 제목에 번호 매기기…',
+  'command.removeFolder': '폴더의 제목 번호 제거…',
+  'batch.titleNumber': '{folder}의 제목에 번호 매기기',
+  'batch.titleRemove': '{folder}의 제목 번호 제거',
+  'batch.summary': '{notes}개 노트가 변경됩니다(제목 총 {headings}개).',
+  'batch.none': '이 폴더에는 변경할 노트가 없습니다.',
+  'batch.skipped': '{count}개 노트는 그대로 둡니다. 번호 매기기가 꺼져 있거나 다른 플러그인이 번호를 매깁니다.',
+  'batch.warning': '디스크의 파일이 변경되며 한 번의 실행 취소로는 되돌릴 수 없습니다. 확신이 없으면 먼저 백업하세요.',
+  'batch.apply': '적용',
+  'batch.cancel': '취소',
+  'batch.done': '노트 {notes}개의 제목 {headings}개를 변경했습니다.',
 };
 
 export default ko;

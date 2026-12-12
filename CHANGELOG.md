@@ -4,6 +4,14 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.13.0
+
+- **Number through embedded notes.** A new setting, off by default, carries the shown numbers through notes embedded with `![[note]]` or `![[note#Section]]`: the headings of the embedding note carry on past each embed, and the embedded headings get their numbers in place, in reading view and in the live table of contents (whose entries for embedded headings link to the embedded note). Display only: no note is written to. Embeds inside embeds are followed, a loop is cut, and a note embedded more than once is not numbered and a notice says so. The headings inside an embed are numbered in Live Preview and reading view.
+
+## 0.12.0
+
+- **Number a whole folder.** The new commands *Number headings in a folder…* and *Remove heading numbers in a folder…* list the notes that would change, then number (or strip) them all in one go, subfolders included. Each note keeps its own settings and table of contents, links to renumbered headings in the rest of the vault follow, and notes set to `off` or numbered by another plugin are left alone.
+
 ## 0.11.0
 
 - **Keep numbers up to date as you write.** An opt-in setting renumbers a note that already has written numbers when typing pauses, with its table of contents and the links within the note, in one edit that one undo takes back; the caret stays where you are. Links in other notes follow in one batch when you leave the note or after a longer pause. `number headings: auto` (as Number Headings writes it) now turns this on for a note, even with the setting off. Notes that are `off`, numbered by another plugin, or shown without changing the note are never touched.

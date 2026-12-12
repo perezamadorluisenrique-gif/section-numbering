@@ -86,3 +86,11 @@ test('renaming a folder moves the rules at and under it, not a lookalike', () =>
   assert.equal(next[2], rules[2]);
   assert.deepEqual(renameRules([rule('A/B', 'x')], 'A', 'C/D').map((r) => r.folder), ['C/D/B']);
 });
+
+test('contains: a folder holds its notes at any depth, and the root holds every note', async () => {
+  const { contains } = await import('../src/rules.ts');
+  assert.equal(contains('Book', 'Book/ch1.md'), true);
+  assert.equal(contains('Book', 'Book/Part 1/ch1.md'), true);
+  assert.equal(contains('Book', 'Books/ch1.md'), false);
+  assert.equal(contains('', 'any/note.md'), true);
+});
