@@ -1,9 +1,9 @@
 {
   "id": "section-numbering",
   "name": "Section Numbering",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "minAppVersion": "1.4.4",
-  "description": "Numbers your headings as an outline (1, 1.1, 1.2), shown on screen without changing the note or written into it, with a live table of contents. Links to renumbered headings keep working.",
+  "description": "Number your headings (1, 1.1, 1.2) and keep them right when you move sections. Links keep working, and your notes can stay untouched.",
   "author": "Siulved54",
   "authorUrl": "https://github.com/perezamadorluisenrique-gif",
   "isDesktopOnly": false
