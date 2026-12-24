@@ -1,8 +1,26 @@
 # Section Numbering
 
-[![Latest release](https://img.shields.io/github/v/release/perezamadorluisenrique-gif/section-numbering?sort=semver)](https://github.com/perezamadorluisenrique-gif/section-numbering/releases/latest)
-[![CI](https://github.com/perezamadorluisenrique-gif/section-numbering/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/perezamadorluisenrique-gif/section-numbering/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/github/license/perezamadorluisenrique-gif/section-numbering)](LICENSE)
+Number your headings by hand and the first section you move ruins them. Here the numbers follow, and the links to those headings keep working.
+
+[![Install free](https://raw.githubusercontent.com/perezamadorluisenrique-gif/section-numbering/main/docs/install-free.svg)](https://obsidian.md/plugins?id=section-numbering)
+
+![A note gets 1, 1.1, 1.2 on its headings; a section is moved up, and the numbers and a link to one of the headings update](https://raw.githubusercontent.com/perezamadorluisenrique-gif/section-numbering/main/docs/cover.gif)
+
+Free and open source, on desktop and mobile. Renumber with one command, or switch on **Keep numbers up to date as you write**. You can also show the numbers on screen only and leave the text alone.
+
+## Section Numbering Pro: from your notes to a Word file you can hand in
+
+[![A plain note on the left and, on the right, the Word document made from it, with a cover, a logo and numbered headings](https://raw.githubusercontent.com/perezamadorluisenrique-gif/section-numbering/main/docs/pro.png)](https://plugins.bolsterfy.com/plugins/section-numbering-pro?ref=readme-section-numbering)
+
+- **Export to Word** with real heading styles, a cover and your logo. Also HTML, LaTeX and Pandoc.
+- **References between notes** that follow the number when it changes.
+- **One document from many notes**, with numbered figures and tables.
+
+[![See Section Numbering Pro](https://raw.githubusercontent.com/perezamadorluisenrique-gif/section-numbering/main/docs/see-pro.svg)](https://plugins.bolsterfy.com/plugins/section-numbering-pro?ref=readme-section-numbering)
+
+**$29, one-time payment.** No subscription: it is yours to keep on up to 3 devices, with a year of updates. For Obsidian on a computer. It adds to the free plugin, so install that one first.
+
+## How it works
 
 Outline numbers for your headings — `1.`, `1.1.`, `1.2.` — that stay right
 when you move sections around, **without breaking the links that point at
@@ -10,8 +28,6 @@ them**. Show the numbers on screen and leave your notes untouched, or write
 them into the text; add a table of contents that keeps itself up to date.
 
 ```markdown
-**Interface languages:** English, 简体中文, 日本語, 한국어, Español, Deutsch, Français, Português (Brasil) and Русский, following Obsidian's language setting. A translation that reads wrong? [Open an issue](https://github.com/perezamadorluisenrique-gif/section-numbering/issues/new/choose) with the text and what it should say.
-
 ## 1. Introduction
 ### 1.1. Scope
 ### 1.2. Terms
@@ -365,7 +381,7 @@ you numbers that follow every edit without writing anything.
 
 ## Pro
 
-[Section Numbering Pro](https://perezamadorluisenrique-gif.github.io/pro/section-numbering/) is an optional paid companion (one-time payment, 14-day free trial) for documents that span several notes: numbering profiles, cross-references between notes that follow renumbering, figure and table numbers, and export to Word, HTML, Pandoc and LaTeX. Everything described above stays free in this plugin, and this plugin never needs Pro.
+[Section Numbering Pro](https://plugins.bolsterfy.com/plugins/section-numbering-pro?ref=readme-section-numbering) is an optional paid companion (one-time payment) for documents that span several notes: numbering profiles, cross-references between notes that follow renumbering, figure and table numbers, and export to Word, HTML, Pandoc and LaTeX. Everything described above stays free in this plugin, and this plugin never needs Pro.
 
 **Pro tips (static, inside this plugin only).** Section Numbering shows a one-line tip about Section Numbering Pro in one place: in the notice that the **Copy this note with heading numbers** command already shows after it copies. It appears at most once every 14 days. The text is fixed and ships with the plugin: nothing is loaded from the internet, nothing is counted or sent, and **Learn more** only opens the Pro page in your browser. **Don't show again** on the tip, or the **Show Pro tips** setting, turns it off for good.
 
@@ -374,6 +390,10 @@ you numbers that follow every edit without writing anything.
 [`templates/report-starter`](templates/) is a numbered report skeleton with a live table of contents. To turn notes into a book, see the free starter in [Book Studio](https://github.com/perezamadorluisenrique-gif/book-studio/tree/main/templates).
 
 ## Installing
+
+[![Latest release](https://img.shields.io/github/v/release/perezamadorluisenrique-gif/section-numbering?sort=semver)](https://github.com/perezamadorluisenrique-gif/section-numbering/releases/latest)
+[![CI](https://github.com/perezamadorluisenrique-gif/section-numbering/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/perezamadorluisenrique-gif/section-numbering/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/perezamadorluisenrique-gif/section-numbering)](LICENSE)
 
 From Obsidian: **Settings → Community plugins → Browse**, search for *Section
 Numbering*. Or copy `main.js` and `manifest.json` from the latest release into
@@ -442,6 +462,8 @@ this.registerEvent((this.app.workspace as Events).on('section-numbering:api-read
 - `apiVersion` only goes up on a breaking change. Optional members, events and
   payload fields can be added to version 1, so check for them before use. A
   later version would be offered beside this one for at least a release.
+
+**Interface languages:** English, 简体中文, 日本語, 한국어, Español, Deutsch, Français, Português (Brasil) and Русский, following Obsidian's language setting. A translation that reads wrong? [Open an issue](https://github.com/perezamadorluisenrique-gif/section-numbering/issues/new/choose) with the text and what it should say.
 
 ## More plugins by Siulved54
 

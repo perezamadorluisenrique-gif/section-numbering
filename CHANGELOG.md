@@ -4,6 +4,10 @@ The release workflow uses the section named after the version being released
 as the release description, so every version needs one. `npm version <x.y.z>`
 renames the `Unreleased` heading below to that version.
 
+## 0.14.1
+
+- New README opening with a short demo, and a clearer description. The README no longer mentions a free trial of the Pro version, which does not exist.
+
 ## 0.14.0
 
 - Optional, static Pro tip after Copy with numbers. Turn it off with Show Pro tips.
